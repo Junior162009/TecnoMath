@@ -1,15 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://tecnomath.online/</loc>
-  </url>
-  <url>
-    <loc>https://tecnomath.online/pages/educacion.html</loc>
-  </url>
-  <url>
-    <loc>https://tecnomath.online/pages/auth.html</loc>
-  </url>
-  <url>
-    <loc>https://tecnomath.online/games/examen-happybander/</loc>
-  </url>
+  <url><loc>https://tecnomath.online/</loc></url>
+  <url><loc>https://tecnomath.online/pages/educacion.html</loc></url>
+  <url><loc>https://tecnomath.online/pages/recursos-educativos.html</loc></url>
+  <url><loc>https://tecnomath.online/pages/eco-collector.html</loc></url>
+  <url><loc>https://tecnomath.online/pages/animalandia.html</loc></url>
+  <url><loc>https://tecnomath.online/pages/game.html</loc></url>
+  <url><loc>https://tecnomath.online/games/examen-happybander/</loc></url>
 </urlset>
