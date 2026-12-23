@@ -83,7 +83,7 @@ const privateRoutes = [
 for (const path of privateRoutes) {
   if (!existsSync(resolve(root, path))) { errors.push('Ruta privada inexistente en la lista de control: ' + path); continue; }
   const html = read(path);
-  const meta = html.match(/<meta\\b(?=[^>]*\\bname=['"]robots['"])[^>]*>/i)?.[0] || '';
+  const meta = html.match(/<meta\b(?=[^>]*\bname=['"]robots['"])[^>]*>/i)?.[0] || '';
   if (!/noindex/i.test(meta)) errors.push(path + ': falta meta robots noindex para ruta privada o auxiliar.');
 }
 
