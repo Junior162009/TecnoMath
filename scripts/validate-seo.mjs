@@ -66,6 +66,27 @@ for (const value of urls) {
   }
 }
 
+const privateRoutes = [
+  'pages/admin/index.html', 'pages/admin/games-manager.html', 'pages/admin/games.html',
+  'pages/admin/usuarios.html', 'pages/admin/student-photos.html', 'pages/admin/admin-promos.html',
+  'pages/admin/game-identity.html', 'pages/admin/game-visibility.html', 'pages/admin/gestor-movil.html',
+  'pages/admin/supabase.html', 'pages/admin/themes-center.html', 'pages/admin/tournaments.html',
+  'pages/admin/votes.html', 'pages/admin/voting-order.html', 'pages/admin/voting-visibility.html',
+  'pages/asistencia/index.html', 'pages/auth.html', 'pages/profile.html', 'pages/progreso/index.html',
+  'pages/social/index.html', 'pages/tienda/index.html', 'pages/upload-game.html',
+  'pages/iframe/game-iframe.html', 'pages/iframe/iframe-games.html', 'aula/index.html',
+  'pages/competir/index.html', 'pages/tournament-play.html', 'pages/tournament.html',
+  'pages/tournaments.html', 'tv.html', 'pages/game.html', 'pages/voting.html',
+  'pages/voting-ranking.html', 'pages/halloween-parade.html', 'pages/world-cup-penalty.html',
+  'games/dylan10°/index2.html', 'games/horror-school-test/index.html', 'examen-happybander.html'
+];
+for (const path of privateRoutes) {
+  if (!existsSync(resolve(root, path))) { errors.push('Ruta privada inexistente en la lista de control: ' + path); continue; }
+  const html = read(path);
+  const meta = html.match(/<meta\\b(?=[^>]*\\bname=['"]robots['"])[^>]*>/i)?.[0] || '';
+  if (!/noindex/i.test(meta)) errors.push(path + ': falta meta robots noindex para ruta privada o auxiliar.');
+}
+
 if (errors.length) {
   console.error('Validación SEO fallida:');
   for (const error of errors) console.error(' - ' + error);
