@@ -19,11 +19,14 @@ espacio:['🚀','🪐','🌌','👽','🛰️','🌠','⭐','🌙'],
 ciencia:['🔬','🧪','🧬','⚗️','🧠','🔭','💡','🧫'],
 amoramistad:['💗','💖','💕','💘','💝','💓','♥️','🌹']
 };
-function decorations(id){
+let activeEvent=false;
+function decorations(id,eventIsActive=activeEvent){
   const old=document.getElementById('aa-global-hearts');if(old)old.remove();
   let layer=document.getElementById('tm-theme-emoji-rain');
-  // La lluvia decora el portal principal; no invade partidas, formularios ni paneles administrativos.
-  if(!document.getElementById('projectsContainer')){
+  // La lluvia solo existe cuando hay un evento activo y una temática distinta de Normal.
+  // En modo Normal, sin evento o fuera del portal, se elimina por completo.
+  const emojis=THEME_EMOJIS[id]||[];
+  if(!eventIsActive||id==='normal'||!emojis.length||!document.getElementById('projectsContainer')){
     if(layer)layer.remove();
     return;
   }
@@ -38,8 +41,7 @@ function decorations(id){
   if(!layer){layer=document.createElement('div');layer.id='tm-theme-emoji-rain';layer.className='tm-theme-emoji-rain';layer.setAttribute('aria-hidden','true');document.body.appendChild(layer)}
   layer.style.display='block';layer.style.visibility='visible';layer.style.opacity='1';
   layer.replaceChildren();
-  const emojis=THEME_EMOJIS[id]||THEME_EMOJIS.normal;
-  const count= id==='normal'?16:24;
+  const count=24;
   for(let i=0;i<count;i++){
     const item=document.createElement('span');
     item.className='tm-theme-emoji';
@@ -54,10 +56,10 @@ function decorations(id){
     layer.appendChild(item);
   }
 }
-function apply(id,persist=true){id=valid(id)||'normal';const t=THEMES[id],c=t.colors,r=document.documentElement;Object.entries({'--theme-bg':c.bg,'--theme-card':c.card,'--theme-border':c.border,'--theme-text':c.text,'--theme-muted':c.muted,'--neon-cyan':c.cyan,'--neon-pink':c.pink,'--neon-green':c.green,'--neon-yellow':c.yellow,'--gold':c.gold,'--primary-color':c.pink,'--secondary-color':c.cyan,'--accent-color':c.gold}).forEach(([k,v])=>r.style.setProperty(k,v));r.dataset.tecnomathTheme=id;r.dataset.theme=id;r.style.colorScheme=id==='amoramistad'?'light':'dark';if(document.body){document.body.dataset.tecnomathTheme=id;document.body.dataset.theme=id;document.body.classList.toggle('tema-amor-amistad',id==='amoramistad');decorations(id)}syncCss(id);if(persist)try{localStorage.setItem(KEY,id)}catch(_){}document.title=`${t.emoji} TecnoMath · Plataforma Educativa Interactiva`;window.TecnomathTheme={id,name:t.name,emoji:t.emoji,colors:{...c},apply};window.dispatchEvent(new CustomEvent('tecnomath:themechange',{detail:{id,theme:t}}))}
+function apply(id,persist=true,eventIsActive=activeEvent){id=valid(id)||'normal';const t=THEMES[id],c=t.colors,r=document.documentElement;Object.entries({'--theme-bg':c.bg,'--theme-card':c.card,'--theme-border':c.border,'--theme-text':c.text,'--theme-muted':c.muted,'--neon-cyan':c.cyan,'--neon-pink':c.pink,'--neon-green':c.green,'--neon-yellow':c.yellow,'--gold':c.gold,'--primary-color':c.pink,'--secondary-color':c.cyan,'--accent-color':c.gold}).forEach(([k,v])=>r.style.setProperty(k,v));r.dataset.tecnomathTheme=id;r.dataset.theme=id;r.style.colorScheme=id==='amoramistad'?'light':'dark';if(document.body){document.body.dataset.tecnomathTheme=id;document.body.dataset.theme=id;document.body.classList.toggle('tema-amor-amistad',id==='amoramistad');decorations(id,eventIsActive)}syncCss(id);if(persist)try{localStorage.setItem(KEY,id)}catch(_){}document.title=`${t.emoji} TecnoMath · Plataforma Educativa Interactiva`;window.TecnomathTheme={id,name:t.name,emoji:t.emoji,colors:{...c},apply};window.dispatchEvent(new CustomEvent('tecnomath:themechange',{detail:{id,theme:t}}))}
 function cached(){try{return valid(localStorage.getItem(KEY))}catch(_){return null}}
-async function load(){let id=cached()||'normal';try{const a=await ensureAuth();const db=await a.getClient();const {data,error}=await db.rpc('tecnomath_get_settings');if(error)throw error;if(data)id=valid(data.theme)||id}catch(e){console.warn('TecnoMath: no se pudo cargar configuración Supabase',e)}apply(id,false)}
-async function listen(){try{const a=await ensureAuth();const db=await a.getClient();if(listening)return;listening=true;await load();db.channel('tecnomath-settings').on('postgres_changes',{event:'*',schema:'public',table:'tecnomath_settings',filter:'key=eq.theme'},()=>load()).subscribe()}catch(e){console.warn('TecnoMath: listener de configuración no disponible',e);window.setTimeout(listen,5000)}}
+async function load(){let id=cached()||'normal';let eventIsActive=false;try{const a=await ensureAuth();const db=await a.getClient();const {data,error}=await db.rpc('tecnomath_get_settings');if(error)throw error;if(data){id=valid(data.theme)||id;eventIsActive=!!(data.event&&typeof data.event==='object'&&data.event.active===true)}}catch(e){console.warn('TecnoMath: no se pudo cargar configuración Supabase',e)}activeEvent=eventIsActive;apply(id,false,eventIsActive)}
+async function listen(){try{const a=await ensureAuth();const db=await a.getClient();if(listening)return;listening=true;await load();db.channel('tecnomath-settings').on('postgres_changes',{event:'*',schema:'public',table:'tecnomath_settings'},()=>load()).subscribe()}catch(e){console.warn('TecnoMath: listener de configuración no disponible',e);window.setTimeout(listen,5000)}}
 window.TecnomathThemes={list:()=>Object.keys(THEMES),get:id=>THEMES[valid(id)||'normal'],apply};
 function start(){load();listen();window.addEventListener('focus',load);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});window.setInterval(()=>{if(!document.hidden)load()},45000)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
