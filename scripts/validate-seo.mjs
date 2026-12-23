@@ -47,7 +47,7 @@ for (const value of urls) {
   if (/noindex/i.test(robotsMeta)) errors.push(relative + ': está marcada noindex pero figura en sitemap.');
 
   const baseUrl = new URL(value);
-  const anchorTags = [...html.matchAll(/<a\\b[^>]*\\bhref=['"]([^'"]+)['"][^>]*>/gi)];
+  const anchorTags = [...html.matchAll(/<a\b[^>]*\bhref=['"]([^'"]+)['"][^>]*>/gi)];
   for (const match of anchorTags) {
     const href = match[1].trim();
     if (!href || href.startsWith('#') || href.includes('${') || href.includes('{{')) continue;
