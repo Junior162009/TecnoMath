@@ -45,6 +45,25 @@ for (const value of urls) {
   if (!canonical) errors.push(relative + ': falta canonical.');
   else if (new URL(canonical, url).href !== url.href) errors.push(relative + ': canonical no coincide con sitemap (' + canonical + ').');
   if (/noindex/i.test(robotsMeta)) errors.push(relative + ': está marcada noindex pero figura en sitemap.');
+
+  const baseUrl = new URL(value);
+  const anchorTags = [...html.matchAll(/<a\\b[^>]*\\bhref=['"]([^'"]+)['"][^>]*>/gi)];
+  for (const match of anchorTags) {
+    const href = match[1].trim();
+    if (!href || href.startsWith('#') || href.includes('${') || href.includes('{{')) continue;
+    let target;
+    try { target = new URL(href, baseUrl); } catch { errors.push(relative + ': enlace inválido: ' + href); continue; }
+    if (target.origin !== baseUrl.origin) continue;
+    let targetPath;
+    try { targetPath = decodeURIComponent(target.pathname); } catch { errors.push(relative + ': ruta de enlace no decodificable: ' + href); continue; }
+    if (targetPath.endsWith('/')) targetPath += 'index.html';
+    let targetFile = resolve(root, '.' + targetPath);
+    if (existsSync(targetFile) && !targetPath.endsWith('.html') && !targetPath.endsWith('.xml') && !targetPath.endsWith('.txt')) {
+      // A path without an extension may be a directory route.
+      if (existsSync(resolve(targetFile, 'index.html'))) targetFile = resolve(targetFile, 'index.html');
+    }
+    if (!existsSync(targetFile)) errors.push(relative + ': enlace interno sin archivo: ' + href);
+  }
 }
 
 if (errors.length) {
