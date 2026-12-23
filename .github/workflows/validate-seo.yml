@@ -1,0 +1,37 @@
+name: Validate TecnoMath SEO and AdSense files
+
+on:
+  pull_request:
+    paths:
+      - 'sitemap.xml'
+      - 'robots.txt'
+      - 'ads.txt'
+      - 'index.html'
+      - 'pages/**'
+      - 'games/**'
+      - 'config/tecnomath-ads.js'
+      - 'scripts/validate-seo.mjs'
+      - '.github/workflows/validate-seo.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'sitemap.xml'
+      - 'robots.txt'
+      - 'ads.txt'
+      - 'index.html'
+      - 'pages/**'
+      - 'games/**'
+      - 'config/tecnomath-ads.js'
+      - 'scripts/validate-seo.mjs'
+      - '.github/workflows/validate-seo.yml'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validar SEO, sitemap, robots y ads.txt
+        run: node scripts/validate-seo.mjs
